@@ -101,7 +101,8 @@ fun HomeScreen(
     onVerMisDeudas: () -> Unit,
     onVerHistorial: () -> Unit,
     onVerMisPrestamos: () -> Unit,
-    onVerHistorialPrestamos: () -> Unit
+    onVerHistorialPrestamos: () -> Unit,
+    onSesionCerrada: () -> Unit
 ) {
     val contexto = LocalContext.current
     val cloudSync = remember { (contexto.applicationContext as MiCuentasApp).repository.cloudSync }
@@ -316,6 +317,7 @@ fun HomeScreen(
                                 googleSignInClient.signOut()
                                 cloudSync.signOut()
                                 Toast.makeText(contexto, "Sesión cerrada", Toast.LENGTH_SHORT).show()
+                                onSesionCerrada()
                             }
                         )
                     }

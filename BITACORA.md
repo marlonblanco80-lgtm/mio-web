@@ -114,6 +114,15 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - Se actualiza esta bitácora para que coincida con lo que realmente tiene el proyecto.
 - Se inicia el control de versiones Git con el estado actual.
 
+### 12. Inicio de sesión obligatorio (24/11/2026)
+
+- Después del saludo, la app muestra una pantalla de acceso con el botón **"Continuar con Google"**, igual que la app web.
+- Si ya hay una cuenta de Google activa, se entra directo a la Home.
+- Al tocar **"Cerrar sesión Google"** se cierra la sesión, se limpian los datos locales y la app vuelve a la pantalla de acceso.
+- El botón "atrás" ya no devuelve a la Home después de cerrar sesión.
+- Esto reemplaza el modo de uso local sin cuenta.
+- Se agregó un detector de estado de FirebaseAuth para que la sesión guardada se reconozca siempre al abrir la app.
+
 ---
 
 ## Decisiones importantes (acordadas con el usuario)
@@ -122,6 +131,7 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - La tarjeta de perfil solo **muestra** datos; todas las acciones (editar perfil, cambiar foto, ajustes) viven en el menú de tres líneas.
 - Los recordatorios se guardan en `ajustes` y el switch apaga el envío real de notificaciones.
 - El saludo se muestra **cada vez** que se abre la app (decisión del usuario).
+- El acceso con Google es obligatorio en Android y en la web; no se permite usar la app sin cuenta (decisión del usuario del 24/11/2026).
 
 ---
 
@@ -129,6 +139,7 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 
 - `app\src\main\java\com\marlo\micuentas\ui\screen\HomeScreen.kt` — pantalla de inicio: perfil, 4 tarjetas (deudas, préstamos, historial de deudas e historial de ganancias) y menú lateral 70%.
 - `app\src\main\java\com\marlo\micuentas\ui\screen\SplashScreen.kt` — pantalla de saludo animada.
+- `app\src\main\java\com\marlo\micuentas\ui\screen\LoginScreen.kt` — pantalla de acceso con Google.
 - `app\src\main\java\com\marlo\micuentas\ui\screen\HistorialScreen.kt` — lista de deudas pagadas.
 - `app\src\main\java\com\marlo\micuentas\ui\screen\DebtListScreen.kt` — lista "Mis deudas" con resumen.
 - `app\src\main\java\com\marlo\micuentas\ui\screen\AddDebtScreen.kt` — crear/editar deuda (montos + interés + cuotas).
@@ -150,7 +161,7 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 
 ## Estado actual y próximos pasos
 
-- **Funciona:** saludo animado → Home con perfil → deudas y préstamos (crear/editar, interés, cuotas, abonos/cobros) → historiales con fecha y hora → recordatorios con switch → conexión opcional con Google/Firestore → app web con los mismos datos.
+- **Funciona:** saludo animado → acceso obligatorio con Google → Home con perfil → deudas y préstamos (crear/editar, interés, cuotas, abonos/cobros) → historiales con fecha y hora → recordatorios con switch → sincronización con Firestore → app web con los mismos datos.
 - **Verificado el 24/11/2026:** Android compila con `.\gradlew.bat assembleDebug` y la web compila con `npm run build` (en `web`).
 - **Pendiente:**
   - Ejecutar `firebase deploy` desde `web` para publicar la versión web en Firebase Hosting.

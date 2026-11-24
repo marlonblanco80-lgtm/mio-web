@@ -1,6 +1,10 @@
 package com.marlo.micuentas.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -14,13 +18,16 @@ import com.marlo.micuentas.ui.screen.DebtDetailScreen
 import com.marlo.micuentas.ui.screen.DebtListScreen
 import com.marlo.micuentas.ui.screen.HistorialPrestamosScreen
 import com.marlo.micuentas.ui.screen.HistorialScreen
+import com.marlo.micuentas.MiCuentasApp
 import com.marlo.micuentas.ui.screen.HomeScreen
+import com.marlo.micuentas.ui.screen.LoginScreen
 import com.marlo.micuentas.ui.screen.LoanDetailScreen
 import com.marlo.micuentas.ui.screen.LoanListScreen
 import com.marlo.micuentas.ui.screen.SplashScreen
 
 object Rutas {
     const val SPLASH = "splash"
+    const val LOGIN = "login"
     const val HOME = "home"
 
     const val LISTA = "lista"
@@ -57,13 +64,26 @@ object Rutas {
 @Composable
 fun AppNavigation() {
     val navController = rememberNavController()
+    val contexto = LocalContext.current
+    val cloudSync = remember { (contexto.applicationContext as MiCuentasApp).repository.cloudSync }
+    val usuario by cloudSync.currentUser.collectAsState()
 
     NavHost(navController = navController, startDestination = Rutas.SPLASH) {
         composable(Rutas.SPLASH) {
             SplashScreen(
                 onTerminado = {
-                    navController.navigate(Rutas.HOME) {
+                    val destino = if (usuario != null) Rutas.HOME else Rutas.LOGIN
+                    navController.navigate(destino) {
                         popUpTo(Rutas.SPLASH) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable(Rutas.LOGIN) {
+            LoginScreen(
+                onSesionIniciada = {
+                    navController.navigate(Rutas.HOME) {
+                        popUpTo(Rutas.LOGIN) { inclusive = true }
                     }
                 }
             )
@@ -73,7 +93,12 @@ fun AppNavigation() {
                 onVerMisDeudas = { navController.navigate(Rutas.LISTA) },
                 onVerHistorial = { navController.navigate(Rutas.HISTORIAL) },
                 onVerMisPrestamos = { navController.navigate(Rutas.LISTA_PRESTAMOS) },
-                onVerHistorialPrestamos = { navController.navigate(Rutas.HISTORIAL_PRESTAMOS) }
+                onVerHistorialPrestamos = { navController.navigate(Rutas.HISTORIAL_PRESTAMOS) },
+                onSesionCerrada = {
+                    navController.navigate(Rutas.LOGIN) {
+                        popUpTo(Rutas.HOME) { inclusive = true }
+                    }
+                }
             )
         }
         composable(Rutas.HISTORIAL) {

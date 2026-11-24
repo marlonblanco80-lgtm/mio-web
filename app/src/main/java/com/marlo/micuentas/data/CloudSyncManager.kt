@@ -44,7 +44,7 @@ class CloudSyncManager(
     private val perfilPrefs = context.getSharedPreferences("perfil", Context.MODE_PRIVATE)
     private val ajustesPrefs = context.getSharedPreferences("ajustes", Context.MODE_PRIVATE)
 
-    private val _currentUser = MutableStateFlow(auth.currentUser?.toCloudUser())
+    private val _currentUser = MutableStateFlow<CloudUserState?>(null)
     val currentUser: StateFlow<CloudUserState?> = _currentUser
 
     private val _profileFlow = MutableStateFlow<CloudProfile?>(null)
@@ -57,10 +57,25 @@ class CloudSyncManager(
     private var debtsListener: ListenerRegistration? = null
     private var loansListener: ListenerRegistration? = null
 
+    private val authStateListener = FirebaseAuth.AuthStateListener { firebaseAuth ->
+        val user = firebaseAuth.currentUser
+        if (_currentUser.value?.uid != user?.uid) {
+            if (user != null) {
+                onSignedIn(user)
+            } else {
+                stopListeners()
+                _profileFlow.value = null
+                _currentUser.value = null
+            }
+        }
+    }
+
     init {
         auth.currentUser?.let { user ->
+            _currentUser.value = user.toCloudUser()
             startSync(user)
         }
+        auth.addAuthStateListener(authStateListener)
     }
 
     private fun FirebaseUser.toCloudUser(): CloudUserState = CloudUserState(
@@ -77,9 +92,9 @@ class CloudSyncManager(
 
     fun signOut() {
         stopListeners()
-        auth.signOut()
         _currentUser.value = null
         _profileFlow.value = null
+        auth.signOut()
         scope.launch {
             syncPrefs.edit().clear().apply()
             db.clearAllTables()
