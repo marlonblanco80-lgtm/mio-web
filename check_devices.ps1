@@ -1,0 +1,1 @@
+Get-PnpDevice | Where-Object { $_.Class -eq 'USB' -or $_.FriendlyName -match 'Samsung|Galaxy|Android|Xiaomi|Motorola|Pixel|OPPO|Huawei|Nokia|OnePlus|Sony|LG' } | Select-Object Status, Class, FriendlyName | Format-Table -AutoSize

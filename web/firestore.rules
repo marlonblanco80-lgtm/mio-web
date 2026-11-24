@@ -1,0 +1,176 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: users
+    // Document ID: {userId} (must match authenticated request.auth.uid)
+    // Fields:
+    //   - nombre: string (required, 0..120 chars)
+    //   - email: string (required, 0..200 chars)
+    //   - telefono: string (required, 0..40 chars)
+    //   - ciudad: string (required, 0..100 chars)
+    //   - fechaNacimiento: number or null (required)
+    //   - fotoUrl: string (required, 0..2000 chars)
+    //   - notificaciones: bool (required)
+    //
+    // Subcollections: users/{userId}/debts/{debtId} and users/{userId}/loans/{loanId}
+    // Document ID: auto-generated {debtId} / {loanId}
+    // Queries: orderBy('fechaCreacion', 'desc')
+    // Fields:
+    //   - nombre: string (required, 1..150 chars)
+    //   - fechaLimite: number or null (required)
+    //   - tipoInteres: string (required, 'PORCENTAJE' or 'MONTO')
+    //   - interesPorcentaje: number (required, >= 0)
+    //   - interesMonto: number (required, >= 0)
+    //   - cantidadCuotas: int or null (required; if not null, > 0)
+    //   - fechaFinalizacion: number or null (required)
+    //   - fechaCreacion: number (required, > 0, immutable on update)
+    //   - montos: list (required, 1..100 items)
+    //   - movimientos: list (required, 0..500 items)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if user owns the resource (for user-owned documents)
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only the allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate string length bounds
+    function validStringLength(value, minLen, maxLen) {
+      return value is string &&
+             value.size() >= minLen &&
+             value.size() <= maxLen;
+    }
+
+    // Validate that a list is a list within min/max size bounds
+    function isValidList(listData, minSize, maxSize) {
+      return listData is list &&
+             listData.size() >= minSize &&
+             listData.size() <= maxSize;
+    }
+
+    // Validate that immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in both create and update)
+    // ===============================================================
+
+    function isValidUser(data) {
+      let allowedFields = [
+        'nombre',
+        'email',
+        'telefono',
+        'ciudad',
+        'fechaNacimiento',
+        'fotoUrl',
+        'notificaciones'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             validStringLength(data.nombre, 0, 120) &&
+             validStringLength(data.email, 0, 200) &&
+             validStringLength(data.telefono, 0, 40) &&
+             validStringLength(data.ciudad, 0, 100) &&
+             (data.fechaNacimiento == null || data.fechaNacimiento is number) &&
+             validStringLength(data.fotoUrl, 0, 2000) &&
+             data.notificaciones is bool;
+    }
+
+    function isValidCuenta(data) {
+      let allowedFields = [
+        'nombre',
+        'fechaLimite',
+        'tipoInteres',
+        'interesPorcentaje',
+        'interesMonto',
+        'cantidadCuotas',
+        'fechaFinalizacion',
+        'fechaCreacion',
+        'montos',
+        'movimientos'
+      ];
+      return hasOnlyAllowedFields(allowedFields) &&
+             hasRequiredFields(allowedFields) &&
+             validStringLength(data.nombre, 1, 150) &&
+             (data.fechaLimite == null || data.fechaLimite is number) &&
+             data.tipoInteres is string &&
+             data.tipoInteres in ['PORCENTAJE', 'MONTO'] &&
+             data.interesPorcentaje is number &&
+             data.interesPorcentaje >= 0 &&
+             data.interesMonto is number &&
+             data.interesMonto >= 0 &&
+             (data.cantidadCuotas == null || (data.cantidadCuotas is int && data.cantidadCuotas > 0)) &&
+             (data.fechaFinalizacion == null || data.fechaFinalizacion is number) &&
+             data.fechaCreacion is number &&
+             data.fechaCreacion > 0 &&
+             isValidList(data.montos, 1, 100) &&
+             isValidList(data.movimientos, 0, 500);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if isOwner(userId) && isValidUser(request.resource.data);
+      allow delete: if isOwner(userId);
+
+      match /debts/{debtId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCuenta(request.resource.data);
+        allow update: if isOwner(userId) &&
+                         isValidCuenta(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['fechaCreacion']);
+        allow delete: if isOwner(userId);
+      }
+
+      match /loans/{loanId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidCuenta(request.resource.data);
+        allow update: if isOwner(userId) &&
+                         isValidCuenta(request.resource.data) &&
+                         areImmutableFieldsUnchanged(['fechaCreacion']);
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // ===============================================================
+    // Default Deny
+    // ===============================================================
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

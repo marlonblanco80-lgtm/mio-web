@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "314306530879",
+    "project_id": "micuentas-cr-2026",
+    "storage_bucket": "micuentas-cr-2026.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:314306530879:android:f164bef23bea00210ef28a",
+        "android_client_info": {
+          "package_name": "com.marlo.micuentas"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "314306530879-tgbjo734lktg8j2d09455f36vabqdum5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.marlo.micuentas",
+            "certificate_hash": "d94219e0a47474127f0beb19dd12de354138269f"
+          }
+        },
+        {
+          "client_id": "314306530879-ikn8nrfq21ihqa7bqtnqv3hlubc6ae7l.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD6HzryCT4GuUXVdWdIGxD-jzDBzxg67v8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "314306530879-ikn8nrfq21ihqa7bqtnqv3hlubc6ae7l.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
