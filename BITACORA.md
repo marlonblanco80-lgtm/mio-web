@@ -22,6 +22,8 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 3. Instalar: `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <ID_TELEFONO> install -r "app\build\outputs\apk\debug\app-debug.apk"`
 4. Abrir la app: `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <ID_TELEFONO> shell am start -n com.marlo.micuentas/.MainActivity`
 5. App web: entrar a `web` y ejecutar `npm run build` (genera `web\dist`). Para probarla en el navegador: `npm run dev`.
+6. Pruebas: Android `.\gradlew.bat testDebugUnitTest`; web `npm test` (dentro de `web`).
+7. Publicar web: dentro de `web`, `firebase deploy --only hosting` (URL: https://micuentas-cr-2026.web.app).
 
 ---
 
@@ -105,8 +107,8 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - Pantallas de deudas, préstamos, formularios, detalle, movimientos e historiales.
 - Misma moneda (₡) e idioma que la app Android.
 - Se genera con `npm run build` dentro de `web`.
-- Ya está configurada para **Firebase Hosting** del proyecto `micuentas-cr-2026` (`web/firebase.json` y `web/.firebaserc`); falta ejecutar `firebase deploy` desde `web` cuando se quiera publicar.
-- Reglas de seguridad en `web/firestore.rules`: cada usuario solo puede leer y escribir su propio `users/{uid}` y sus subcolecciones.
+- Publicada en **Firebase Hosting**: https://micuentas-cr-2026.web.app (proyecto `micuentas-cr-2026`, archivos `web/firebase.json` y `web/.firebaserc`).
+- Reglas de seguridad en `web/firestore.rules`: cada usuario solo puede leer y escribir su propio `users/{uid}` y sus subcolecciones. Confirmado desplegado: la regla activa en Firebase coincide exactamente con el archivo local.
 
 ### 11. Revisión y documentación del proyecto (24/11/2026)
 
@@ -122,6 +124,17 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - El botón "atrás" ya no devuelve a la Home después de cerrar sesión.
 - Esto reemplaza el modo de uso local sin cuenta.
 - Se agregó un detector de estado de FirebaseAuth para que la sesión guardada se reconozca siempre al abrir la app.
+
+### 13. Publicación, versión, pruebas y optimización (24/11/2026)
+
+- **Web publicada:** se ejecutó `firebase deploy --only hosting --project micuentas-cr-2026` desde `web`. Quedó online en https://micuentas-cr-2026.web.app.
+- **Reglas Firestore verificadas:** la regla activa (`releases/cloud.firestore`, ruleset `461842af-e2e5-48c4-a0a3-0a6a6be2ca57`) coincide con `web/firestore.rules`. Cada usuario solo ve/escribe su propio `users/{uid}`.
+- **Versión Android subida:** `versionCode = 2` y `versionName = "1.1"`. Instalado en el teléfono `ffa9a1dd` y verificado con `dumpsys package`.
+- **Pruebas automatizadas nuevas:**
+  - Android: 6 pruebas unitarias (`FormatosTest.kt`) ejecutadas con `.\gradlew.bat testDebugUnitTest`.
+  - Web: 12 pruebas con Vitest (`formatos.test.ts` y `types.test.ts`) ejecutadas con `npm test`.
+- **Bundle web optimizado:** el archivo único de 777 kB se dividió en `firebase` (464 kB), `react` (263 kB), `iconos` (9,5 kB) y app (40 kB). Ya no aparece la advertencia de tamaño.
+- **Dependencias auditadas:** `npm audit` reporta 0 vulnerabilidades. Se fijaron versiones corregidas de `@grpc/grpc-js`, `glob` y `minimatch` mediante `overrides` en `web/package.json`, sin cambiar la API de Firebase.
 
 ---
 
@@ -156,15 +169,17 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - `web\src\App.tsx` — rutas de la app web.
 - `web\src\services\firestoreService.ts` — lectura y escritura en Firestore.
 - `web\src\context\AuthContext.tsx` — inicio de sesión con Google en la web.
+- `app\src\test\java\com\marlo\micuentas\util\FormatosTest.kt` — pruebas de formato de moneda y fechas.
+- `web\src\utils\formatos.test.ts` y `web\src\types.test.ts` — pruebas de formatos y cálculo de deudas/préstamos.
+- `web\vite.config.ts` — división del bundle en módulos más pequeños.
 
 ---
 
 ## Estado actual y próximos pasos
 
 - **Funciona:** saludo animado → acceso obligatorio con Google → Home con perfil → deudas y préstamos (crear/editar, interés, cuotas, abonos/cobros) → historiales con fecha y hora → recordatorios con switch → sincronización con Firestore → app web con los mismos datos.
-- **Verificado el 24/11/2026:** Android compila con `.\gradlew.bat assembleDebug` y la web compila con `npm run build` (en `web`).
-- **Pendiente:**
-  - Ejecutar `firebase deploy` desde `web` para publicar la versión web en Firebase Hosting.
-  - Confirmar en la consola de Firebase que las reglas de `web/firestore.rules` estén desplegadas.
-  - Subir `versionCode` y `versionName` antes de una actualización formal.
-  - Agregar pruebas automatizadas (actualmente no hay).
+- **Verificado el 24/11/2026:** Android compila y pasa 6 pruebas con `.\gradlew.bat testDebugUnitTest assembleDebug`; la web compila y pasa 12 pruebas con `npm run build` y `npm test` (en `web`). `npm audit` da 0 vulnerabilidades.
+- **Publicado:** web en https://micuentas-cr-2026.web.app y reglas de Firestore activas y coincidentes con el código.
+- **Pendiente / ideas futuras:**
+  - Firmar la app con una keystore propia para publicar en Google Play (hoy solo se genera el APK debug).
+  - Agregar pruebas de interfaz (Compose / React) si se quiere cubrir la navegación completa.
