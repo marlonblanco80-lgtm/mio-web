@@ -102,6 +102,7 @@ service cloud.firestore {
              validStringLength(data.ciudad, 0, 100) &&
              (data.fechaNacimiento == null || data.fechaNacimiento is number) &&
              validStringLength(data.fotoUrl, 0, 2000) &&
+             (data.fotoUrl == '' || data.fotoUrl.matches('^https://.*')) &&
              data.notificaciones is bool;
     }
 
@@ -134,7 +135,7 @@ service cloud.firestore {
              data.fechaCreacion > 0 &&
              isValidList(data.montos, 1, 100) &&
              isValidList(data.movimientos, 0, 500);
-    }
+     }
 
     // ===============================================================
     // Collection Rules

@@ -109,6 +109,7 @@ export const MovimientoFormPage: React.FC<Props> = ({ tipo }) => {
             <input
               value={nota}
               onChange={(e) => setNota(e.target.value)}
+              maxLength={300}
               placeholder="Ej: Transferencia SINPE"
             />
           </div>

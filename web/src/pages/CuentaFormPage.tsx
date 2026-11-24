@@ -174,6 +174,7 @@ export const CuentaFormPage: React.FC<Props> = ({ tipo }) => {
             <input
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
+              maxLength={150}
               placeholder="Nombre de la persona o entidad"
             />
           </div>
@@ -211,6 +212,7 @@ export const CuentaFormPage: React.FC<Props> = ({ tipo }) => {
                 <div className="input-wrap">
                   <input
                     value={m.descripcion}
+                    maxLength={150}
                     onChange={(e) => {
                       const val = e.target.value;
                       setMontos((prev) =>

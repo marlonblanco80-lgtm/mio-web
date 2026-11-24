@@ -128,13 +128,46 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 ### 13. Publicación, versión, pruebas y optimización (24/11/2026)
 
 - **Web publicada:** se ejecutó `firebase deploy --only hosting --project micuentas-cr-2026` desde `web`. Quedó online en https://micuentas-cr-2026.web.app.
-- **Reglas Firestore verificadas:** la regla activa (`releases/cloud.firestore`, ruleset `461842af-e2e5-48c4-a0a3-0a6a6be2ca57`) coincide con `web/firestore.rules`. Cada usuario solo ve/escribe su propio `users/{uid}`.
+- **Reglas Firestore verificadas:** la regla activa (`releases/cloud.firestore`) coincide con `web/firestore.rules`. Cada usuario solo ve/escribe su propio `users/{uid}`. (El ruleset se actualizó en la revisión de seguridad; ver sección 14.)
 - **Versión Android subida:** `versionCode = 2` y `versionName = "1.1"`. Instalado en el teléfono `ffa9a1dd` y verificado con `dumpsys package`.
 - **Pruebas automatizadas nuevas:**
   - Android: 6 pruebas unitarias (`FormatosTest.kt`) ejecutadas con `.\gradlew.bat testDebugUnitTest`.
   - Web: 12 pruebas con Vitest (`formatos.test.ts` y `types.test.ts`) ejecutadas con `npm test`.
 - **Bundle web optimizado:** el archivo único de 777 kB se dividió en `firebase` (464 kB), `react` (263 kB), `iconos` (9,5 kB) y app (40 kB). Ya no aparece la advertencia de tamaño.
 - **Dependencias auditadas:** `npm audit` reporta 0 vulnerabilidades. Se fijaron versiones corregidas de `@grpc/grpc-js`, `glob` y `minimatch` mediante `overrides` en `web/package.json`, sin cambiar la API de Firebase.
+
+### 14. Revisión de seguridad (24/11/2026)
+
+**Lo que se revisó:** permisos y manifiesto de Android, reglas de Firestore, autenticación, almacenamiento local, código web en busca de XSS/eval/localStorage, dependencias y cabeceras del sitio publicado.
+
+**Problemas encontrados y corregidos:**
+
+- Android tenía `allowBackup="true"`: cualquier copia de seguridad (Google Drive o `adb backup`) podía sacar la base de datos con deudas y préstamos. Ahora es `allowBackup="false"` y además `usesCleartextTraffic="false"`. Verificado dentro del APK con `aapt dump xmltree` (`0x0` en ambos).
+- La URL de foto de perfil en Firestore aceptaba cualquier texto. Ahora solo permite cadena vacía o URL `https://`.
+- La web no tenía cabeceras de seguridad. Se agregaron en `web/firebase.json` y se verificaron en el sitio en vivo:
+  - `Content-Security-Policy` (scripts solo propios + dominios de Google, sin `eval` ni `unsafe-inline` para scripts).
+  - `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy` y HSTS (este último ya lo daba Firebase).
+  - Cache inmutable para `js/css/imágenes` y `no-store` para `sw.js` (evita service worker obsoleto).
+- Los formularios web no limitaban la longitud de descripción/nota; ahora usan `maxLength` (150 y 300) para coincidir con lo que acepta la app Android.
+- Se intentó validar cada elemento de las listas `montos`/`movimientos` en las reglas, pero **Firestore Rules no soporta recorrer listas** (no existe `list.all`). Se mantuvo la validación de cantidad de elementos y se reforzó la validación en las apps. El riesgo es bajo porque solo el dueño del documento puede escribir.
+
+**Verificaciones posteriores:**
+
+- Reglas compiladas y desplegadas: `firestore.rules compiled successfully` y `Deploy complete!`. La regla activa vuelve a coincidir exactamente con el archivo local (ruleset `5e557a0d-0e77-4588-a3e6-6b7a89a91d52`).
+- Cabeceras comprobadas con `curl -I` contra `https://micuentas-cr-2026.web.app`.
+- La web se abrió con Edge en modo headless: el JavaScript se ejecutó y no aparecieron violaciones de CSP.
+- Android vuelve a compilar, pasa las 6 pruebas y se instaló en `ffa9a1dd` sin cambios de versión.
+- No se encontraron `eval`, `innerHTML`, `dangerouslySetInnerHTML`, `localStorage`, `http://` dentro del código de la app, ni registros (`Log`) con datos personales.
+- `npm audit` sigue en 0 vulnerabilidades.
+
+**Puntos que no se pueden confirmar solo con código (revisar en la consola de Firebase):**
+
+- Restricciones de las claves de API: limitar la clave web a los referenciadores `micuentas-cr-2026.web.app` y `localhost`, y la clave de Android a la huella SHA-1 de la app. No se pudo consultar con el token disponible (la API devolvió 404).
+- Dominios autorizados de Firebase Auth: dejar solo `micuentas-cr-2026.firebaseapp.com`, `micuentas-cr-2026.web.app` y `localhost`.
+- Activar **App Check** para Firestore/Auth si se quiere un nivel superior contra abuso desde apps falsificadas.
+- La base de datos local de Room queda en almacenamiento privado de la app; si se requiere cifrado en reposo por normativa legal, habría que agregar SQLCipher.
+
+*Nota:* esto es una revisión técnica de seguridad. La conformidad legal completa (por ejemplo, Ley de Protección de Datos) también depende de políticas de privacidad, consentimiento y retención de datos, que no están en el código.
 
 ---
 
@@ -172,6 +205,8 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - `app\src\test\java\com\marlo\micuentas\util\FormatosTest.kt` — pruebas de formato de moneda y fechas.
 - `web\src\utils\formatos.test.ts` y `web\src\types.test.ts` — pruebas de formatos y cálculo de deudas/préstamos.
 - `web\vite.config.ts` — división del bundle en módulos más pequeños.
+- `web\firebase.json` — reglas de Firestore, Hosting y cabeceras de seguridad.
+- `app\src\main\AndroidManifest.xml` — permisos, backup desactivado y bloqueo de tráfico sin cifrar.
 
 ---
 
@@ -180,6 +215,8 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - **Funciona:** saludo animado → acceso obligatorio con Google → Home con perfil → deudas y préstamos (crear/editar, interés, cuotas, abonos/cobros) → historiales con fecha y hora → recordatorios con switch → sincronización con Firestore → app web con los mismos datos.
 - **Verificado el 24/11/2026:** Android compila y pasa 6 pruebas con `.\gradlew.bat testDebugUnitTest assembleDebug`; la web compila y pasa 12 pruebas con `npm run build` y `npm test` (en `web`). `npm audit` da 0 vulnerabilidades.
 - **Publicado:** web en https://micuentas-cr-2026.web.app y reglas de Firestore activas y coincidentes con el código.
+- **Revisión de seguridad (24/11/2026):** Android sin backup ni tráfico claro; reglas de Firestore con acceso por usuario y URL de foto solo HTTPS; cabeceras de seguridad activas en la web; `npm audit` en 0. Ver detalles en la sección 14.
 - **Pendiente / ideas futuras:**
+  - Revisar en la consola de Firebase las restricciones de claves de API, los dominios autorizados y activar App Check (sección 14).
   - Firmar la app con una keystore propia para publicar en Google Play (hoy solo se genera el APK debug).
   - Agregar pruebas de interfaz (Compose / React) si se quiere cubrir la navegación completa.
