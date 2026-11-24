@@ -169,6 +169,19 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 
 *Nota:* esto es una revisión técnica de seguridad. La conformidad legal completa (por ejemplo, Ley de Protección de Datos) también depende de políticas de privacidad, consentimiento y retención de datos, que no están en el código.
 
+### 15. Cierre de la jornada (24/11/2026)
+
+- Se da por terminado el trabajo del día. Todo lo hecho quedó probado, desplegado y documentado.
+- **Estado final:** app Android v2 (1.1) instalada y funcionando en `ffa9a1dd`; app web publicada en https://micuentas-cr-2026.web.app con reglas y cabeceras de seguridad activas; acceso obligatorio con Google en Android y web; sincronización por usuario en Firestore.
+- **Pruebas:** 18 en total (6 de Android + 12 de web), todas pasando. `npm audit` reporta 0 vulnerabilidades.
+- **Commits del día:**
+  - `33998fe` — Estado inicial: Android, web PWA y sincronizacion Firebase.
+  - `4871b4e` — Login obligatorio con Google al abrir y al cerrar sesion.
+  - `472f84a` — Publicar web, subir version Android, agregar pruebas y optimizar bundle.
+  - `c18c88d` — Revision de seguridad: backup, reglas Firestore y cabeceras web.
+- El repositorio queda limpio, sin cambios sin confirmar.
+- **Al retomar:** ver los puntos pendientes de consola de la sección 14 (claves de API, dominios autorizados y App Check), y las ideas futuras del estado final.
+
 ---
 
 ## Decisiones importantes (acordadas con el usuario)
