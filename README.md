@@ -1,7 +1,9 @@
 # Mio · web de tu mini empresa de apps
 
-**Web publicada:** https://marlonblanco80-lgtm.github.io/mio-web/  
-**Repositorio:** https://github.com/marlonblanco80-lgtm/mio-web
+**Web publicada (GitHub Pages):** https://marlonblanco80-lgtm.github.io/mio-web/  
+**Web publicada (Netlify):** https://mio-apps.netlify.app  
+**Repositorio:** https://github.com/marlonblanco80-lgtm/mio-web  
+**Proyecto en Netlify:** https://app.netlify.com/projects/mio-apps
 
 Web estática, sin dependencias ni instalaciones. Funciona con solo abrir `index.html`.
 
@@ -17,6 +19,12 @@ git push
 ```
 
 GitHub Pages se actualiza sola en un par de minutos (o antes).
+
+Para actualizar también Netlify:
+
+```powershell
+npx netlify-cli@latest deploy --prod --dir .
+```
 
 ## Verla en tu ordenador
 
