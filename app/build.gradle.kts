@@ -20,7 +20,7 @@ val rutaKeystore = propiedadFirma("signing.storeFile", "MICUENTAS_STORE_FILE")
 
 android {
     namespace = "com.marlo.micuentas"
-    compileSdk = 35
+    compileSdk = 36
 
     signingConfigs {
         create("release") {
@@ -36,7 +36,7 @@ android {
     defaultConfig {
         applicationId = "com.marlo.micuentas"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 3
         versionName = "1.2"
     }

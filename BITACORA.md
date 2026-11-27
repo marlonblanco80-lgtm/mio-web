@@ -7,11 +7,11 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 ## Información general
 
 - **App:** Mi Cuentas (control de deudas y préstamos personales).
-- **Tipo:** App Android (Kotlin con Jetpack Compose) y app web instalable/PWA (React con Vite).
+- **Tipo:** App Android (Kotlin con Jetpack Compose). La app web/PWA fue eliminada el 27/11/2026 (sección 19).
 - **Moneda:** Colones costarricenses (₡).
 - **Idioma de la app:** Español (tuteo).
 - **Dispositivos de prueba:** Xiaomi (adb `ffa9a1dd`) y un teléfono nuevo (adb `EAONTC6HIR85VCJB`).
-- **Datos guardados:** Base de datos local en el teléfono (Room). Si se inicia sesión con Google, se sincronizan con Firestore (`users/{uid}/debts` y `users/{uid}/loans`) y también se pueden ver desde la app web. Al desinstalar sin haber iniciado sesión se borran los datos locales.
+- **Datos guardados:** Base de datos local en el teléfono (Room). Si se inicia sesión con Google, se sincronizan con Firestore (`users/{uid}/debts` y `users/{uid}/loans`). Al desinstalar sin haber iniciado sesión se borran los datos locales.
 
 ---
 
@@ -21,9 +21,9 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 2. Ver teléfono conectado: `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices`
 3. Instalar: `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <ID_TELEFONO> install -r "app\build\outputs\apk\debug\app-debug.apk"`
 4. Abrir la app: `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" -s <ID_TELEFONO> shell am start -n com.marlo.micuentas/.MainActivity`
-5. App web: entrar a `web` y ejecutar `npm run build` (genera `web\dist`). Para probarla en el navegador: `npm run dev`.
-6. Pruebas: Android `.\gradlew.bat testDebugUnitTest`; web `npm test` (dentro de `web`).
-7. Publicar web: dentro de `web`, `firebase deploy --only hosting` (URL: https://micuentas-cr-2026.web.app).
+5. Pruebas unitarias: `.\gradlew.bat testDebugUnitTest`. Pruebas de interfaz: `.\gradlew.bat connectedAndroidTest` (necesita teléfono o emulador conectado).
+6. Paquete para Google Play: `.\gradlew.bat bundleRelease` (genera `app\build\outputs\bundle\release\app-release.aab`).
+7. Reglas de Firestore: `firebase deploy --only firestore:rules` (se ejecuta desde la raíz del proyecto).
 
 ---
 
@@ -194,6 +194,8 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 
 ### 17. Pruebas de interfaz (27/11/2026)
 
+> **Nota:** la parte web de esta sección quedó sin efecto el mismo día al eliminarse la app web (sección 19). Se conserva como historial.
+
 - **Web:** se agregaron `@testing-library/react`, `user-event`, `jest-dom` y `jsdom`; `vitest.config.ts` usa entorno `jsdom` y acepta `.test.ts` y `.test.tsx`.
   - Pruebas nuevas: navegación y guardia de sesión de `App.tsx` (16), tarjetas y perfil de `HomePage` (6) y pantalla de acceso (3).
   - Se agregaron `aria-label` a las cuatro tarjetas de la Home para que sean accesibles y comprobables.
@@ -204,6 +206,8 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
   - Las pruebas instrumentadas **compilan** (`assembleDebugAndroidTest`) pero **no se ejecutaron** porque no hay teléfono ni emulador conectado en este momento. Para correrlas: conectar el teléfono y ejecutar `.\gradlew.bat connectedAndroidTest`.
 
 ### 18. Consola de Firebase y App Check (27/11/2026)
+
+> **Nota:** lo relativo a la web quedó sin efecto el mismo día (sección 19). Lo de Android sigue vigente.
 
 - **Dominios autorizados de Firebase Auth:** ahora son solo `micuentas-cr-2026.firebaseapp.com`, `micuentas-cr-2026.web.app` y `localhost` (antes faltaba `localhost`, así que el desarrollo local no podía iniciar sesión).
 - **Clave web:** restringida a los referenciadores `https://micuentas-cr-2026.web.app/*`, `https://micuentas-cr-2026.firebaseapp.com/*`, `http://localhost/*` y `http://127.0.0.1/*`.
@@ -217,6 +221,17 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
   - **La verificación obligatoria (enforcement) NO está activada a propósito.** Si se activara ahora, la app de depuración quedaría sin acceso hasta registrar su token de depuración, y la versión firmada necesita que Play Integrity esté vinculada desde Play Console. Los servicios siguen en modo observación (`UNENFORCED`).
   - Para activarla más adelante: 1) registrar el token de depuración que muestra Android Studio en logcat, 2) publicar/vincular la app en Play Console para Play Integrity, 3) comprobar en Firebase Console que lleguen tokens, y 4) recién entonces poner `enforcementMode` en `ENFORCED` para `firestore.googleapis.com` e `identitytoolkit.googleapis.com`.
 
+### 19. Solo Android: web eliminada y paquete listo para Play (27/11/2026)
+
+- Por decisión del usuario se **eliminó la app web por completo**; el proyecto queda solo con la app Android.
+- **Eliminado del repositorio:** toda la carpeta `web\` (código, pruebas, PWA y configuración de Hosting). Las reglas de Firestore se movieron a la raíz (`firestore.rules` y `firestore.indexes.json`) porque Android sigue usando Firestore; se crearon `firebase.json` y `.firebaserc` en la raíz solo con Firestore y la configuración de Google Sign-In.
+- **Eliminado de Firebase:** app web (`1:314306530879:web:19d4930bf6fa137d0ef28a`, dada de baja; borrado definitivo el 27/12/2026), clave de API del navegador, clave de reCAPTCHA Enterprise de la web y dominios de Auth `micuentas-cr-2026.web.app` y `localhost`. Hosting desactivado: `https://micuentas-cr-2026.web.app` responde 404. Dominio autorizado restante: `micuentas-cr-2026.firebaseapp.com`.
+- **App Check web retirado**; se conserva Play Integrity para Android (sin verificación obligatoria).
+- Las reglas de Firestore se vuelven a desplegar desde la raíz y compilan correctamente (`firebase deploy --only firestore:rules`).
+- **Play Store:** `compileSdk` y `targetSdk` subidos a **36** (lo exige Google desde el 31/08/2026) y AGP actualizado a **8.9.2** (compatible con API 36). Verificado: 9 pruebas unitarias, 4 pruebas Compose compiladas y AAB/APK release firmados regenerados.
+- **Monetización:** la app será de **pago en Google Play**. No se agregó código de compra: Play gestiona el cobro y la licencia al configurar el precio en Play Console (ya no hay web que bloquear).
+- **Pendiente en Play Console (manual):** crear la app con el paquete `com.marlo.micuentas`, subir `app-release.aab`, poner precio, aceptar Play App Signing, agregar en Firebase la huella que indique Play (y la propia `CCDD...`) para Google Sign-In, completar ficha/íconos/descripción/clasificación/Seguridad de datos/política de privacidad. Si la cuenta es personal creada después del 13/11/2023: test cerrado con al menos 12 testers durante 14 días antes de pedir producción. Como el acceso con Google es obligatorio, entregar una cuenta de prueba al revisor.
+
 ---
 
 ## Decisiones importantes (acordadas con el usuario)
@@ -225,7 +240,7 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - La tarjeta de perfil solo **muestra** datos; todas las acciones (editar perfil, cambiar foto, ajustes) viven en el menú de tres líneas.
 - Los recordatorios se guardan en `ajustes` y el switch apaga el envío real de notificaciones.
 - El saludo se muestra **cada vez** que se abre la app (decisión del usuario).
-- El acceso con Google es obligatorio en Android y en la web; no se permite usar la app sin cuenta (decisión del usuario del 24/11/2026).
+- El acceso con Google es obligatorio en Android; no se permite usar la app sin cuenta (decisión del usuario del 24/11/2026). La web fue eliminada el 27/11/2026.
 
 ---
 
@@ -247,34 +262,24 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - `app\src\main\java\com\marlo\micuentas\ui\screen\AddLoanScreen.kt`, `LoanListScreen.kt`, `LoanDetailScreen.kt`, `AddLoanPaymentScreen.kt`, `HistorialPrestamosScreen.kt` — préstamos y ganancias.
 - `app\src\main\java\com\marlo\micuentas\util\Formatos.kt` — formato de moneda (₡), fechas y horas.
 - `app\src\main\java\com\marlo\micuentas\ui\theme\Color.kt` — colores de la app (verdes, ámbar, rojo).
-- `web\src\App.tsx` — rutas de la app web.
-- `web\src\services\firestoreService.ts` — lectura y escritura en Firestore.
-- `web\src\context\AuthContext.tsx` — inicio de sesión con Google en la web.
 - `app\src\test\java\com\marlo\micuentas\util\FormatosTest.kt` — pruebas de formato de moneda y fechas.
-- `web\src\utils\formatos.test.ts` y `web\src\types.test.ts` — pruebas de formatos y cálculo de deudas/préstamos.
-- `web\vite.config.ts` — división del bundle en módulos más pequeños.
-- `web\firebase.json` — reglas de Firestore, Hosting y cabeceras de seguridad.
 - `app\src\main\AndroidManifest.xml` — permisos, backup desactivado y bloqueo de tráfico sin cifrar.
-- `app\build.gradle.kts` — firma de lanzamiento, versión 1.2 y dependencias de pruebas de interfaz.
+- `app\build.gradle.kts` — firma de lanzamiento, versión 1.2, targetSdk 36 y dependencias de pruebas de interfaz.
+- `gradle\libs.versions.toml` — versiones de AGP (8.9.2), Kotlin y librerías.
+- `firestore.rules` y `firestore.indexes.json` — reglas e índices de Firestore (en la raíz, los usa Android).
+- `firebase.json` y `.firebaserc` — configuración de Firebase (solo Firestore y Google Sign-In).
 - `app\src\debug\java\com\marlo\micuentas\AppCheckInitializer.kt` y `app\src\release\java\com\marlo\micuentas\AppCheckInitializer.kt` — proveedor de App Check según la variante.
 - `app\src\test\java\com\marlo\micuentas\ui\navigation\RutasTest.kt` — pruebas de las rutas.
 - `app\src\androidTest\java\com\marlo\micuentas\ui\PantallaSaludoTest.kt` — pruebas Compose del saludo.
-- `web\src\firebase.ts` — inicialización de App Check en la web.
-- `web\vitest.config.ts` y `web\src\setupTests.ts` — configuración de pruebas de interfaz.
-- `web\src\App.navegacion.test.tsx`, `web\src\pages\HomePage.test.tsx` y `web\src\pages\LoginSplashPage.test.tsx` — pruebas de navegación y pantallas web.
 - `signing\` (no versionado) — keystore de lanzamiento, contraseña y huella SHA-1.
 
 ---
 
 ## Estado actual y próximos pasos
 
-- **Funciona:** saludo animado → acceso obligatorio con Google → Home con perfil → deudas y préstamos (crear/editar, interés, cuotas, abonos/cobros) → historiales con fecha y hora → recordatorios con switch → sincronización con Firestore → app web con los mismos datos.
-- **Verificado el 27/11/2026:** Android compila, pasa 9 pruebas unitarias (`.\gradlew.bat testDebugUnitTest`) y genera APK/AAB firmados (`assembleRelease bundleRelease`); las 4 pruebas Compose compilan (`assembleDebugAndroidTest`). La web compila y pasa 37 pruebas (`npm run build` y `npm test`). `npm audit` da 0 vulnerabilidades.
-- **Publicado:** web en https://micuentas-cr-2026.web.app con la CSP actualizada y App Check en modo observación; reglas de Firestore activas y coincidentes con el código.
-- **Seguridad (27/11/2026):** Android sin backup ni tráfico claro; claves de API restringidas (por huella en Android y por referenciador en la web); dominios de Auth corregidos; App Check configurado pero sin verificación obligatoria. Ver secciones 14 y 18.
+- **Funciona:** saludo animado → acceso obligatorio con Google → Home con perfil → deudas y préstamos (crear/editar, interés, cuotas, abonos/cobros) → historiales con fecha y hora → recordatorios con switch → sincronización con Firestore. **Solo Android**; la web fue eliminada.
+- **Verificado el 27/11/2026:** Android compila con AGP 8.9.2 y `targetSdk = 36`, pasa 9 pruebas unitarias (`.\gradlew.bat testDebugUnitTest`) y las 4 pruebas Compose compilan (`assembleDebugAndroidTest`). AAB y APK release firmados regenerados con `bundleRelease assembleRelease` (`signReleaseBundle` correcto).
+- **Firebase (27/11/2026):** Hosting desactivado, app web / clave de navegador / reCAPTCHA web eliminados; dominio de Auth solo `micuentas-cr-2026.firebaseapp.com`; reglas desplegadas desde la raíz; App Check de Android en modo observación. Ver sección 19.
 - **Firma (27/11/2026):** app v3 (1.2) con keystore propia; AAB listo en `app\build\outputs\bundle\release\app-release.aab`. Ver sección 16.
-- **Pendiente / ideas futuras:**
-  - Agregar la huella SHA-1 de lanzamiento en Firebase Console para que Google Sign-In funcione en la app firmada (y la huella de Play App Signing si se usa). Sección 16.
-  - Registrar el token de depuración de App Check y activar `enforcementMode = ENFORCED` cuando la app esté vinculada en Play Console. Sección 18.
-  - Conectar un teléfono o emulador y ejecutar `.\gradlew.bat connectedAndroidTest` para correr las 4 pruebas Compose.
-  - Subir el AAB a Google Play y completar la ficha de la app.
+- **Pendiente en Play Console:** crear la app, subir el AAB, configurar **precio (app de pago)**, Play App Signing, huellas SHA-1 en Firebase, ficha y política de privacidad, cuenta de prueba para el revisor y, si aplica, test cerrado de 12 testers / 14 días. Ver sección 19.
+- **Pendiente local:** conectar un dispositivo y ejecutar `.\gradlew.bat connectedAndroidTest` para correr las 4 pruebas Compose. Ver sección 17.
