@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es" data-theme="color">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mio — mini apps, grandes ideas</title>
+  <meta name="description" content="Mio es una mini empresa de apps: proyectos útiles, experimentos y notas sobre el proceso de crear." />
+  <meta name="theme-color" content="#6d5efc" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="data.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="bg-deco" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <nav class="nav container" aria-label="Navegación principal">
+      <a class="brand" href="#inicio" aria-label="Mio, ir al inicio">
+        <span class="brand-mark">m</span>
+        <span class="brand-name">mio<span class="brand-dot">.</span></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir menú">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="nav-links" id="navLinks">
+        <a href="#apps">Apps</a>
+        <a href="#sobre">Sobre mí</a>
+        <a href="#bitacora">Bitácora</a>
+        <a href="#contacto">Contacto</a>
+      </div>
+
+      <div class="theme-switch" role="group" aria-label="Cambiar estilo visual">
+        <button type="button" data-theme-value="light" aria-pressed="false" title="Estilo limpio y minimalista">Limpio</button>
+        <button type="button" data-theme-value="color" aria-pressed="true" title="Estilo moderno y colorido">Color</button>
+        <button type="button" data-theme-value="dark" aria-pressed="false" title="Estilo oscuro / tech">Tech</button>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero container" id="inicio">
+      <div class="hero-copy reveal">
+        <div class="eyebrow"><span class="pulse"></span> Mini empresa de apps · <span id="heroYear">2026</span></div>
+        <h1>Ideas pequeñas,<br /><span class="grad-text">apps útiles.</span></h1>
+        <p class="lead" id="heroLead">En Mio creo apps sencillas que resuelven problemas reales, y comparto todo lo que aprendo en el camino.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#apps">Ver mis apps <span aria-hidden="true">↘</span></a>
+          <a class="btn btn-ghost" href="#contacto">Hablemos <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="hero-meta">
+          <div><strong id="statApps">0</strong><span>apps en marcha</span></div>
+          <div><strong id="statNotes">0</strong><span>notas publicadas</span></div>
+          <div><strong>100%</strong><span>hecho a mano</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal" aria-hidden="true">
+        <div class="mock-window">
+          <div class="mock-top">
+            <i></i><i></i><i></i><b>mio / apps</b>
+          </div>
+          <div class="mock-body">
+            <div class="mock-tile tile-a"><span>📓</span><b>Bitácora</b><small>En Google Play</small></div>
+            <div class="mock-tile tile-b"><span>💰</span><b>Micuentas</b><small>Prueba cerrada</small></div>
+            <div class="mock-tile tile-c"><span>✨</span><b>Más ideas</b><small>Próximamente</small></div>
+          </div>
+          <div class="mock-bottom"><span class="dot"></span> todo en construcción</div>
+        </div>
+        <div class="float-chip chip-one">✨ 2 apps en marcha</div>
+        <div class="float-chip chip-two">🚀 siempre mejorando</div>
+      </div>
+    </section>
+
+    <section class="section" id="apps">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="kicker">01 / Proyectos</span>
+            <h2>Lo que estoy creando</h2>
+            <p>Apps pequeñas, útiles y hechas con intención. Algunas ya funcionan, otras están en el horno.</p>
+          </div>
+          <div class="filters" id="appFilters" role="group" aria-label="Filtrar apps por categoría"></div>
+        </div>
+        <div class="cards-grid" id="appsGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="sobre">
+      <div class="container">
+        <div class="about-wrap">
+          <div class="about-copy reveal">
+            <span class="kicker">02 / Sobre Mio</span>
+            <h2>Una persona, muchas ideas.</h2>
+            <p id="aboutText">Mio es mi espacio para crear sin ruido: una mini empresa donde cada app tiene un propósito claro y cada versión aprende de la anterior.</p>
+            <a class="text-link" href="#contacto">Conocer más sobre el proyecto <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="values-grid">
+            <article class="value-card reveal"><span class="value-num">01</span><h3>Pequeño, pero intencional</h3><p>Menos funciones, mejores decisiones. Cada app hace una cosa y la hace bien.</p></article>
+            <article class="value-card reveal"><span class="value-num">02</span><h3>Hecho por una persona</h3><p>Diseño, código y soporte vienen de alguien real que escucha de verdad.</p></article>
+            <article class="value-card reveal"><span class="value-num">03</span><h3>Siempre en mejora</h3><p>Los errores también son parte del producto. Publico, aprendo y vuelvo a intentarlo.</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="bitacora">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="kicker">03 / Bitácora</span>
+            <h2>Detrás de las creaciones</h2>
+            <p>Notas cortas sobre el proceso: lo que funciona, lo que no y lo que estoy aprendiendo.</p>
+          </div>
+        </div>
+        <div class="notes-grid" id="notesGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section-contact" id="contacto">
+      <div class="container contact-wrap">
+        <div class="contact-copy reveal">
+          <span class="kicker">04 / Contacto</span>
+          <h2>¿Tienes una idea?<br /><span class="grad-text">Hagámosla realidad.</span></h2>
+          <p>Escríbeme para colaborar, pedir una app a medida o simplemente decir hola. Respondo mensaje por mensaje.</p>
+          <div class="email-row">
+            <a id="emailLink" class="email-link" href="mailto:hola@mio.apps">hola@mio.apps</a>
+            <button type="button" class="copy-btn" id="copyEmail" aria-label="Copiar correo">Copiar</button>
+          </div>
+          <div class="socials" id="socials"></div>
+          <p class="form-hint" id="formHint" role="status" aria-live="polite"></p>
+        </div>
+        <form class="contact-form reveal" id="contactForm">
+          <label>Tu nombre<input type="text" name="name" placeholder="Cómo te llamas" required /></label>
+          <label>Tu correo<input type="email" name="email" placeholder="tu@correo.com" required /></label>
+          <label>¿Qué quieres crear?<textarea name="message" rows="5" placeholder="Cuéntame un poco tu idea..." required></textarea></label>
+          <button type="submit" class="btn btn-primary">Enviar mensaje <span aria-hidden="true">↗</span></button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="brand footer-brand"><span class="brand-mark">m</span><span class="brand-name">mio<span class="brand-dot">.</span></span></div>
+      <p>Hecho con curiosidad · <span id="footerYear">2026</span></p>
+      <a href="#inicio">Volver arriba ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
