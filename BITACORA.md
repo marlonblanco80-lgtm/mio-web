@@ -240,6 +240,14 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - Esa es la URL que se debe pegar en **Play Console → Política de privacidad**. El contenido se sirve desde `legal\public\index.html` (copia de `legal\politica-de-privacidad.html`); `firebase.json` incluye el sitio `micuentas-privacidad` y nada más de Hosting. Para actualizarla: editar el HTML, copiarlo a `legal\public\index.html` y ejecutar `firebase deploy --only hosting:micuentas-privacidad --project micuentas-cr-2026`.
 - **Requisito adicional de Play:** si la app permite crear cuenta, hay que ofrecer eliminación de cuenta dentro de la app y en una URL pública; hoy solo está la opción por correo. Queda pendiente de implementar.
 
+### 21. Política de privacidad dentro de la app (27/11/2026)
+
+- A petición del usuario se agregó el enlace a la política dentro de la app Android, además de la URL de Play Console.
+- `HomeScreen.kt` tiene una opción **"Política de privacidad"** en el menú lateral (junto a "Acerca de") que abre https://micuentas-privacidad.web.app con el navegador del teléfono (`Intent.ACTION_VIEW`).
+- El cuadro **"Acerca de"** también incluye un enlace **"Ver política de privacidad"**. Aprovechando ese cambio se corrigió la versión mostrada de 1.0.0 a **1.2**, que coincide con `versionName`.
+- Si no hay navegador instalado, se muestra un aviso (`ActivityNotFoundException`) en vez de cerrar la app.
+- Verificado: 9 pruebas unitarias sin fallos, 4 pruebas Compose compiladas, AAB y APK release firmados regenerados con la misma huella `CCDD...`.
+
 ---
 
 ## Decisiones importantes (acordadas con el usuario)
@@ -286,8 +294,8 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 ## Estado actual y próximos pasos
 
 - **Funciona:** saludo animado → acceso obligatorio con Google → Home con perfil → deudas y préstamos (crear/editar, interés, cuotas, abonos/cobros) → historiales con fecha y hora → recordatorios con switch → sincronización con Firestore. **Solo Android**; la web fue eliminada.
-- **Verificado el 27/11/2026:** Android compila con AGP 8.9.2 y `targetSdk = 36`, pasa 9 pruebas unitarias (`.\gradlew.bat testDebugUnitTest`) y las 4 pruebas Compose compilan (`assembleDebugAndroidTest`). AAB y APK release firmados regenerados con `bundleRelease assembleRelease` (`signReleaseBundle` correcto).
-- **Firebase (27/11/2026):** Hosting desactivado, app web / clave de navegador / reCAPTCHA web eliminados; dominio de Auth solo `micuentas-cr-2026.firebaseapp.com`; reglas desplegadas desde la raíz; App Check de Android en modo observación. Ver sección 19.
+- **Verificado el 27/11/2026:** Android compila con AGP 8.9.2 y `targetSdk = 36`, pasa 9 pruebas unitarias (`.\gradlew.bat testDebugUnitTest`) y las 4 pruebas Compose compilan (`assembleDebugAndroidTest`). AAB y APK release firmados regenerados con `bundleRelease assembleRelease` (`signReleaseBundle` correcto), ya con el enlace de política incluido. Ver sección 21.
+- **Firebase (27/11/2026):** Hosting de la app desactivado y app web / clave de navegador / reCAPTCHA web eliminados; queda activo solo el sitio `micuentas-privacidad` para la política; dominio de Auth solo `micuentas-cr-2026.firebaseapp.com`; reglas desplegadas desde la raíz; App Check de Android en modo observación. Ver secciones 19, 20 y 21.
 - **Firma (27/11/2026):** app v3 (1.2) con keystore propia; AAB listo en `app\build\outputs\bundle\release\app-release.aab`. Ver sección 16.
 - **Pendiente en Play Console:** crear la app, subir el AAB, configurar **precio (app de pago)**, Play App Signing, huellas SHA-1 en Firebase, ficha y política de privacidad, cuenta de prueba para el revisor y, si aplica, test cerrado de 12 testers / 14 días. Ver sección 19.
 - **Pendiente local:** conectar un dispositivo y ejecutar `.\gradlew.bat connectedAndroidTest` para correr las 4 pruebas Compose. Ver sección 17.

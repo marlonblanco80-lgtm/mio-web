@@ -1,7 +1,10 @@
 package com.marlo.micuentas.ui.screen
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.graphics.BitmapFactory
+import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -94,6 +97,17 @@ import com.marlo.micuentas.ui.theme.VerdeOscuro
 import com.marlo.micuentas.util.Formatos
 import java.io.File
 import kotlinx.coroutines.launch
+
+private const val URL_POLITICA_PRIVACIDAD = "https://micuentas-privacidad.web.app"
+
+private fun Context.abrirPoliticaDePrivacidad() {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(URL_POLITICA_PRIVACIDAD))
+    try {
+        startActivity(intent)
+    } catch (e: ActivityNotFoundException) {
+        Toast.makeText(this, "No hay un navegador instalado", Toast.LENGTH_SHORT).show()
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -331,6 +345,15 @@ fun HomeScreen(
                             mostrarAcercaDe = true
                         }
                     )
+                    NavigationDrawerItem(
+                        label = { Text("Política de privacidad") },
+                        icon = { Icon(Icons.Outlined.RequestQuote, contentDescription = null) },
+                        selected = false,
+                        onClick = {
+                            scope.launch { drawerState.close() }
+                            contexto.abrirPoliticaDePrivacidad()
+                        }
+                    )
                 }
             }
         }
@@ -483,7 +506,13 @@ fun HomeScreen(
             }
 
             if (mostrarAcercaDe) {
-                DialogoAcercaDe(onCerrar = { mostrarAcercaDe = false })
+                DialogoAcercaDe(
+                    onCerrar = { mostrarAcercaDe = false },
+                    onVerPolitica = {
+                        mostrarAcercaDe = false
+                        contexto.abrirPoliticaDePrivacidad()
+                    }
+                )
             }
         }
     }
@@ -648,19 +677,22 @@ private fun DialogoEditarPerfil(
 }
 
 @Composable
-private fun DialogoAcercaDe(onCerrar: () -> Unit) {
+private fun DialogoAcercaDe(onCerrar: () -> Unit, onVerPolitica: () -> Unit) {
     AlertDialog(
         onDismissRequest = onCerrar,
         title = { Text("Acerca de Mi Cuentas") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Versión 1.0.0")
+                Text("Versión 1.2")
                 Text(
                     "App para llevar el control de tus deudas: montos, intereses, " +
                         "cuotas, abonos y recordatorios.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = TextoSecundario
                 )
+                TextButton(onClick = onVerPolitica) {
+                    Text("Ver política de privacidad", color = Verde)
+                }
             }
         },
         confirmButton = {
