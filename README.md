@@ -20,7 +20,12 @@ git push
 
 GitHub Pages se actualiza sola en un par de minutos (o antes).
 
-Para actualizar también Netlify:
+Netlify también se actualiza automáticamente: al hacer `push` se ejecuta la GitHub Action
+`.github/workflows/netlify.yml`, que despliega con los secretos `NETLIFY_AUTH_TOKEN` y
+`NETLIFY_SITE_ID` (ya configurados en el repo). Puedes ver cada ejecución en
+https://github.com/marlonblanco80-lgtm/mio-web/actions
+
+Deploy manual (si algún día lo necesitas):
 
 ```powershell
 npx netlify-cli@latest deploy --prod --dir .
