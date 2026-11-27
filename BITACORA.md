@@ -232,6 +232,13 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - **Monetización:** la app será de **pago en Google Play**. No se agregó código de compra: Play gestiona el cobro y la licencia al configurar el precio en Play Console (ya no hay web que bloquear).
 - **Pendiente en Play Console (manual):** crear la app con el paquete `com.marlo.micuentas`, subir `app-release.aab`, poner precio, aceptar Play App Signing, agregar en Firebase la huella que indique Play (y la propia `CCDD...`) para Google Sign-In, completar ficha/íconos/descripción/clasificación/Seguridad de datos/política de privacidad. Si la cuenta es personal creada después del 13/11/2023: test cerrado con al menos 12 testers durante 14 días antes de pedir producción. Como el acceso con Google es obligatorio, entregar una cuenta de prueba al revisor.
 
+### 20. Política de privacidad para Play Console (27/11/2026)
+
+- Se creó `POLITICA_DE_PRIVACIDAD.md` (fuente editable) y `legal\politica-de-privacidad.html` (lista para publicar tal cual).
+- Describe los datos de Firebase Auth/Firestore, App Check, los permisos `INTERNET` y `POST_NOTIFICATIONS`, y el correo de contacto `marlonblanco80@gmail.com`.
+- **Falta publicarla en una URL pública** (Google Sites, GitHub Pages o reactivar Hosting solo para esta página) y pegar esa URL en Play Console → Política de privacidad.
+- **Requisito adicional de Play:** si la app permite crear cuenta, hay que ofrecer eliminación de cuenta dentro de la app y en una URL pública; hoy solo está la opción por correo. Queda pendiente de implementar.
+
 ---
 
 ## Decisiones importantes (acordadas con el usuario)

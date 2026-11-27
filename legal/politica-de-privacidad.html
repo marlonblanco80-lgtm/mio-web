@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Política de privacidad — Mi Cuentas</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6; max-width: 820px; margin: 0 auto; padding: 24px 18px 60px; color: #1b1b1b; background: #fff; }
+    h1 { font-size: 1.9rem; margin-bottom: 4px; }
+    h2 { font-size: 1.25rem; margin-top: 32px; border-bottom: 1px solid #e3e3e3; padding-bottom: 6px; }
+    .fecha { color: #666; margin-top: 0; }
+    code { background: #f4f4f4; padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+    a { color: #0b6b3a; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e3e3e3; color: #555; }
+  </style>
+</head>
+<body>
+
+<h1>Política de privacidad — Mi Cuentas</h1>
+<p class="fecha"><strong>Última actualización:</strong> 27 de noviembre de 2026.</p>
+
+<p>Mi Cuentas es una aplicación para Android (paquete <code>com.marlo.micuentas</code>) que sirve para registrar y controlar deudas y préstamos personales en colones costarricenses (₡). Esta política explica qué datos maneja la app, para qué los usa y qué opciones tenés.</p>
+
+<h2>1. Responsable del tratamiento</h2>
+<p>El responsable de los datos es <strong>Marlon Blanco</strong>. Para consultas, correcciones o solicitudes de eliminación podés escribir a <a href="mailto:marlonblanco80@gmail.com">marlonblanco80@gmail.com</a>.</p>
+
+<h2>2. Datos que recopilamos</h2>
+<p><strong>a) Cuenta de Google.</strong> Para entrar se usa el inicio de sesión con Google (Firebase Authentication). Recibimos el nombre, el correo electrónico, la foto de perfil y el identificador único (UID) de tu cuenta de Google. La app no conoce ni almacena tu contraseña.</p>
+<p><strong>b) Datos del perfil.</strong> Si los completás, la app guarda nombre, correo electrónico, teléfono, ciudad, fecha de nacimiento, URL de la foto y la preferencia de recordatorios activados/desactivados.</p>
+<p><strong>c) Datos financieros que ingresás.</strong> Deudas y préstamos con su nombre, montos, descripción de cada monto, fecha límite, tipo de interés (porcentaje o monto fijo), tasa, cantidad de cuotas, abonos o cobros con su nota, y fechas de creación y finalización.</p>
+<p><strong>d) Datos técnicos y de seguridad.</strong> Identificadores necesarios para Firebase y señales de integridad del dispositivo y de la app (App Check / Play Integrity). No recopilamos publicidad, ubicación, contactos ni estadísticas de uso.</p>
+
+<h2>3. Para qué usamos los datos</h2>
+<ul>
+  <li>Identificar tu cuenta y mantener tus datos privados por usuario.</li>
+  <li>Guardar y sincronizar tus deudas, préstamos y perfil entre tus sesiones.</li>
+  <li>Enviar recordatorios locales de fechas límites, solo si activaste esa opción.</li>
+  <li>Verificar que la app sea legítima y proteger el acceso a tus datos.</li>
+</ul>
+<p>No usamos tus datos para publicidad, perfiles comerciales ni los vendemos a terceros.</p>
+
+<h2>4. Permisos que solicita la app</h2>
+<ul>
+  <li><strong>INTERNET:</strong> necesario para sincronizar con Firebase.</li>
+  <li><strong>POST_NOTIFICATIONS:</strong> necesario para mostrar los recordatorios.</li>
+</ul>
+<p>La app no pide permiso de ubicación, contactos, cámara, micrófono ni almacenamiento externo.</p>
+
+<h2>5. Dónde se guardan los datos</h2>
+<ul>
+  <li><strong>En el teléfono:</strong> en una base de datos local (Room) dentro del almacenamiento privado de la app. Las copias de seguridad del sistema están desactivadas (<code>allowBackup = false</code>).</li>
+  <li><strong>En la nube:</strong> en Cloud Firestore del proyecto <code>micuentas-cr-2026</code>, en los documentos <code>users/{uid}</code>, <code>users/{uid}/debts</code> y <code>users/{uid}/loans</code>. Las reglas de seguridad permiten que <strong>solo el usuario autenticado</strong> lea y escriba sus propios documentos.</li>
+  <li>La sincronización a la nube ocurre cuando iniciás sesión con Google. Si usás la app sin sesión, los datos quedan solo en el teléfono.</li>
+</ul>
+<p>La información se transmite cifrada mediante HTTPS/TLS. Google puede alojar los datos en centros de datos ubicados fuera de Costa Rica.</p>
+
+<h2>6. Con quién compartimos los datos</h2>
+<p>Solo con <strong>Google LLC</strong> y sus servicios Firebase (Authentication, Cloud Firestore y App Check / Play Integrity) y con Google Play, que son necesarios para que la app funcione. No compartimos datos con anunciantes, corredores de datos ni otros terceros. La app no incluye anuncios, analytics de terceros ni rastreadores.</p>
+
+<h2>7. Conservación y eliminación</h2>
+<p>Tus datos se conservan mientras uses la app. Al desinstalarla se borran los datos locales, pero <strong>no se borran automáticamente los datos de Firestore</strong>. Para eliminar tu cuenta y toda tu información, escribí a <a href="mailto:marlonblanco80@gmail.com">marlonblanco80@gmail.com</a> indicando el correo de tu cuenta de Google. Eliminaremos el documento <code>users/{uid}</code> y sus subcolecciones en un plazo máximo de <strong>30 días hábiles</strong>, y confirmaremos por correo.</p>
+<p>También podés pedir en cualquier momento una copia de tus datos o la corrección de los mismos escribiendo a esa dirección.</p>
+
+<h2>8. Tus derechos</h2>
+<p>Podés solicitar acceso, rectificación, eliminación, portabilidad o limitación del tratamiento de tus datos personales. Para hacerlo, usá la dirección de correo indicada arriba. Guardaremos un registro mínimo de la solicitud para poder responderte.</p>
+
+<h2>9. Cambios en esta política</h2>
+<p>Si cambia algo en la app que afecte tus datos, actualizaremos este documento y la fecha de "Última actualización". La versión publicada en la URL de la política es la vigente.</p>
+
+<footer>Contacto: <a href="mailto:marlonblanco80@gmail.com">marlonblanco80@gmail.com</a></footer>
+
+</body>
+</html>
