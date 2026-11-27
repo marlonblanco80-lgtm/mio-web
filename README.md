@@ -1,6 +1,22 @@
 # Mio · web de tu mini empresa de apps
 
-Web estática, sin dependencias ni instalaciones. Funciona con solo abrir `index.html` y se puede publicar gratis en GitHub Pages, Netlify o Vercel.
+**Web publicada:** https://marlonblanco80-lgtm.github.io/mio-web/  
+**Repositorio:** https://github.com/marlonblanco80-lgtm/mio-web
+
+Web estática, sin dependencias ni instalaciones. Funciona con solo abrir `index.html`.
+
+## Actualizar la web publicada
+
+Edita `data.js`, guarda y sube el cambio:
+
+```powershell
+cd C:\Users\marlo\mio-web
+git add .
+git commit -m "Actualizar contenidos"
+git push
+```
+
+GitHub Pages se actualiza sola en un par de minutos (o antes).
 
 ## Verla en tu ordenador
 
