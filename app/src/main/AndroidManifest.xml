@@ -18,7 +18,8 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="Mi Cuentas"
-            android:theme="@style/Theme.MiCuentas">
+            android:theme="@style/Theme.MiCuentas"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

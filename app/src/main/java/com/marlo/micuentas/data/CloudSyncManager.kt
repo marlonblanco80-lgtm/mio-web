@@ -2,11 +2,13 @@ package com.marlo.micuentas.data
 
 import android.content.Context
 import androidx.room.withTransaction
+import com.google.firebase.auth.AuthCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseUser
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.SetOptions
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -98,6 +100,43 @@ class CloudSyncManager(
         scope.launch {
             syncPrefs.edit().clear().apply()
             db.clearAllTables()
+        }
+    }
+
+    /**
+     * Elimina la cuenta de forma permanente: primero los datos en Firestore (mientras
+     * todavía hay sesión), luego la cuenta de Firebase Auth y por último los datos locales.
+     * Si Firebase pide una autenticación reciente, se usa la credencial de Google
+     * obtenida justo antes desde la pantalla de la app.
+     */
+    suspend fun eliminarCuenta(credential: AuthCredential? = null) {
+        val user = auth.currentUser ?: return
+        val uid = user.uid
+        if (credential != null) {
+            user.reauthenticate(credential).await()
+        }
+
+        eliminarSubcoleccion(uid, "debts")
+        eliminarSubcoleccion(uid, "loans")
+        firestore.collection("users").document(uid).delete().await()
+        user.delete().await()
+
+        stopListeners()
+        _currentUser.value = null
+        _profileFlow.value = null
+        auth.signOut()
+
+        syncPrefs.edit().clear().apply()
+        perfilPrefs.edit().clear().apply()
+        ajustesPrefs.edit().clear().apply()
+        File(context.filesDir, "perfil_foto.jpg").delete()
+        db.clearAllTables()
+    }
+
+    private suspend fun eliminarSubcoleccion(uid: String, nombre: String) {
+        val documentos = firestore.collection("users").document(uid).collection(nombre).get().await()
+        for (documento in documentos) {
+            documento.reference.delete().await()
         }
     }
 

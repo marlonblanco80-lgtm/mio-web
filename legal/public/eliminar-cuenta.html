@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Eliminar cuenta — Mi Cuentas</title>
+  <style>
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.6; max-width: 820px; margin: 0 auto; padding: 24px 18px 60px; color: #1b1b1b; background: #fff; }
+    h1 { font-size: 1.9rem; margin-bottom: 4px; }
+    h2 { font-size: 1.25rem; margin-top: 32px; border-bottom: 1px solid #e3e3e3; padding-bottom: 6px; }
+    .fecha { color: #666; margin-top: 0; }
+    code { background: #f4f4f4; padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+    a { color: #0b6b3a; }
+    .boton { display: inline-block; background: #0b6b3a; color: #fff; padding: 10px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+    footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid #e3e3e3; color: #555; }
+  </style>
+</head>
+<body>
+
+<h1>Eliminar cuenta — Mi Cuentas</h1>
+<p class="fecha">Aplicación: <strong>Mi Cuentas</strong> (Android, paquete <code>com.marlo.micuentas</code>). Responsable: <strong>Marlon Blanco</strong>.</p>
+
+<p>En esta página podés pedir la eliminación de tu cuenta de Mi Cuentas y de todos los datos asociados, sin necesidad de tener la app instalada. Elegí una de las dos opciones de abajo.</p>
+
+<h2>Opción 1 — Desde la app (automática)</h2>
+<p>Si todavía tenés la app instalada, entrá con tu cuenta de Google y abrí el menú de tres líneas → <strong>Eliminar mi cuenta</strong>. Confirmá tu identidad con Google y la app borrará de forma inmediata tu perfil, deudas, préstamos, historiales y la cuenta de Firebase Auth, tanto en el teléfono como en la nube.</p>
+
+<h2>Opción 2 — Desde la web (sin la app)</h2>
+<p>Si ya desinstalaste la app o no podés entrar, enviá un correo a <a href="mailto:marlonblanco80@gmail.com?subject=Eliminaci%C3%B3n%20de%20cuenta%20%E2%80%94%20Mi%20Cuentas">marlonblanco80@gmail.com</a> con el asunto <strong>&laquo;Eliminación de cuenta — Mi Cuentas&raquo;</strong> e indicando el correo de la cuenta de Google que usabas.</p>
+<p><a class="boton" href="mailto:marlonblanco80@gmail.com?subject=Eliminaci%C3%B3n%20de%20cuenta%20%E2%80%94%20Mi%20Cuentas">Solicitar eliminación por correo</a></p>
+<p>Verificaremos la solicitud, borraremos el documento <code>users/{uid}</code> y sus subcolecciones <code>debts</code> y <code>loans</code> de Cloud Firestore, y te confirmaremos por correo en un plazo máximo de <strong>30 días hábiles</strong>. Si la cuenta sigue activa en Firebase Authentication, también se eliminará.</p>
+
+<h2>Qué datos se eliminan</h2>
+<ul>
+  <li>El perfil (nombre, correo, teléfono, ciudad, fecha de nacimiento y preferencia de recordatorios).</li>
+  <li>Todas las deudas y préstamos, con sus montos, intereses, cuotas, abonos, cobros y fechas.</li>
+  <li>La cuenta de Firebase Authentication asociada a tu correo de Google.</li>
+  <li>Si usás la opción 1, también se borran los datos guardados en el teléfono.</li>
+</ul>
+
+<h2>Conservación</h2>
+<p>No conservamos los datos de tu cuenta después de la eliminación. Solo guardaremos el intercambio de correos de la solicitud para poder responderte y cumplir con obligaciones legales eventuales, y no lo usamos para ningún otro fin. Consultá la <a href="/index.html">política de privacidad</a> para más detalles.</p>
+
+<footer>Contacto: <a href="mailto:marlonblanco80@gmail.com">marlonblanco80@gmail.com</a> · <a href="/index.html">Política de privacidad</a></footer>
+
+</body>
+</html>

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Cake
 import androidx.compose.material.icons.outlined.CloudDone
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Email
@@ -99,15 +100,20 @@ import java.io.File
 import kotlinx.coroutines.launch
 
 private const val URL_POLITICA_PRIVACIDAD = "https://micuentas-privacidad.web.app"
+private const val URL_ELIMINAR_CUENTA = "https://micuentas-privacidad.web.app/eliminar-cuenta.html"
 
-private fun Context.abrirPoliticaDePrivacidad() {
-    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(URL_POLITICA_PRIVACIDAD))
+private fun Context.abrirUrl(url: String) {
+    val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
     try {
         startActivity(intent)
     } catch (e: ActivityNotFoundException) {
         Toast.makeText(this, "No hay un navegador instalado", Toast.LENGTH_SHORT).show()
     }
 }
+
+private fun Context.abrirPoliticaDePrivacidad() = abrirUrl(URL_POLITICA_PRIVACIDAD)
+
+private fun Context.abrirEliminacionDeCuenta() = abrirUrl(URL_ELIMINAR_CUENTA)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -141,6 +147,9 @@ fun HomeScreen(
     }
     var mostrarEdicion by remember { mutableStateOf(false) }
     var mostrarAcercaDe by remember { mutableStateOf(false) }
+    var mostrarEliminarCuenta by remember { mutableStateOf(false) }
+    var eliminandoCuenta by remember { mutableStateOf(false) }
+    var errorEliminar by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(cloudProfile) {
         val cp = cloudProfile ?: return@LaunchedEffect
@@ -181,6 +190,50 @@ fun HomeScreen(
         } catch (e: ApiException) {
             if (e.statusCode != 12501) { // 12501 = user cancelled
                 Toast.makeText(contexto, "Error Google Sign-In (${e.statusCode})", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    // Reautenticación con Google: Firebase exige un login reciente para borrar la cuenta.
+    val reauthLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        eliminandoCuenta = false
+        val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+        try {
+            val account = task.getResult(ApiException::class.java)
+            val idToken = account.idToken
+            val correoActual = FirebaseAuth.getInstance().currentUser?.email
+            when {
+                idToken == null -> {
+                    errorEliminar = "No se pudo verificar tu identidad con Google."
+                }
+                correoActual != null && !account.email.equals(correoActual, ignoreCase = true) -> {
+                    errorEliminar = "Ingresá con la misma cuenta de Google ($correoActual)."
+                }
+                else -> {
+                    eliminandoCuenta = true
+                    val credential = GoogleAuthProvider.getCredential(idToken, null)
+                    scope.launch {
+                        try {
+                            cloudSync.eliminarCuenta(credential)
+                            Toast.makeText(
+                                contexto,
+                                "Cuenta y datos eliminados",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            onSesionCerrada()
+                        } catch (e: Exception) {
+                            errorEliminar = "No se pudo eliminar la cuenta: ${e.message}"
+                        } finally {
+                            eliminandoCuenta = false
+                        }
+                    }
+                }
+            }
+        } catch (e: ApiException) {
+            if (e.statusCode != 12501) { // 12501 = el usuario canceló
+                errorEliminar = "Error de Google (${e.statusCode})"
             }
         }
     }
@@ -332,6 +385,26 @@ fun HomeScreen(
                                 cloudSync.signOut()
                                 Toast.makeText(contexto, "Sesión cerrada", Toast.LENGTH_SHORT).show()
                                 onSesionCerrada()
+                            }
+                        )
+                        NavigationDrawerItem(
+                            label = {
+                                Text(
+                                    "Eliminar mi cuenta",
+                                    color = com.marlo.micuentas.ui.theme.RojoDeuda
+                                )
+                            },
+                            icon = {
+                                Icon(
+                                    Icons.Outlined.Delete,
+                                    contentDescription = null,
+                                    tint = com.marlo.micuentas.ui.theme.RojoDeuda
+                                )
+                            },
+                            selected = false,
+                            onClick = {
+                                scope.launch { drawerState.close() }
+                                mostrarEliminarCuenta = true
                             }
                         )
                     }
@@ -514,6 +587,70 @@ fun HomeScreen(
                     }
                 )
             }
+
+            if (mostrarEliminarCuenta) {
+                AlertDialog(
+                    onDismissRequest = { mostrarEliminarCuenta = false },
+                    title = { Text("Eliminar mi cuenta") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(
+                                "Esta acción es permanente: se borrarán tu cuenta en Mi Cuentas, " +
+                                    "tus deudas, préstamos, historiales y perfil, tanto en este " +
+                                    "teléfono como en la nube. No se puede deshacer."
+                            )
+                            Text(
+                                "Te pediremos confirmar tu identidad con Google antes de continuar.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TextoSecundario
+                            )
+                            TextButton(onClick = { contexto.abrirEliminacionDeCuenta() }) {
+                                Text("Ver opciones en la web", color = Verde)
+                            }
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(
+                            onClick = {
+                                mostrarEliminarCuenta = false
+                                eliminandoCuenta = true
+                                reauthLauncher.launch(googleSignInClient.signInIntent)
+                            }
+                        ) {
+                            Text(
+                                "Continuar",
+                                color = com.marlo.micuentas.ui.theme.RojoDeuda,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { mostrarEliminarCuenta = false }) {
+                            Text("Cancelar")
+                        }
+                    }
+                )
+            }
+
+            if (eliminandoCuenta) {
+                AlertDialog(
+                    onDismissRequest = {},
+                    title = { Text("Eliminando tu cuenta") },
+                    text = { Text("Borrando tus datos del teléfono y de la nube. No cierres la app…") },
+                    confirmButton = {}
+                )
+            }
+
+            errorEliminar?.let { mensaje ->
+                AlertDialog(
+                    onDismissRequest = { errorEliminar = null },
+                    title = { Text("No se pudo completar") },
+                    text = { Text(mensaje) },
+                    confirmButton = {
+                        TextButton(onClick = { errorEliminar = null }) { Text("Aceptar") }
+                    }
+                )
+            }
         }
     }
 }
@@ -683,7 +820,7 @@ private fun DialogoAcercaDe(onCerrar: () -> Unit, onVerPolitica: () -> Unit) {
         title = { Text("Acerca de Mi Cuentas") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("Versión 1.2")
+                Text("Versión 1.7")
                 Text(
                     "App para llevar el control de tus deudas: montos, intereses, " +
                         "cuotas, abonos y recordatorios.",

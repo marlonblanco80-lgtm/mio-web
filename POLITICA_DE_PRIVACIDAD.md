@@ -48,9 +48,12 @@ Solo con **Google LLC** y sus servicios Firebase (Authentication, Cloud Firestor
 
 ## 7. Conservación y eliminación
 
-Tus datos se conservan mientras uses la app. Al desinstalarla se borran los datos locales, pero **no se borran automáticamente los datos de Firestore**. Para eliminar tu cuenta y toda tu información, escribí a **marlonblanco80@gmail.com** indicando el correo de tu cuenta de Google. Eliminaremos el documento `users/{uid}` y sus subcolecciones en un plazo máximo de **30 días hábiles**, y confirmaremos por correo.
+Tus datos se conservan mientras uses la app. Al desinstalarla se borran los datos locales, pero **no se borran automáticamente los datos de Firestore**. Podés eliminar tu cuenta y toda tu información de dos formas:
 
-También podés pedir en cualquier momento una copia de tus datos o la corrección de los mismos escribiendo a esa dirección.
+- **Dentro de la app:** menú de tres líneas → **Eliminar mi cuenta**. Después de confirmar tu identidad con Google, se borran de inmediato la cuenta de Firebase Auth y los documentos `users/{uid}`, `users/{uid}/debts` y `users/{uid}/loans`, además de los datos guardados en el teléfono.
+- **Desde la web (sin la app):** en https://micuentas-privacidad.web.app/eliminar-cuenta.html o escribiendo a **marlonblanco80@gmail.com** con el correo de tu cuenta de Google. Eliminamos los datos en un plazo máximo de **30 días hábiles** y confirmamos por correo.
+
+No conservamos los datos de la cuenta una vez eliminada. Solo guardamos el intercambio de correos de la solicitud para responderte y atender obligaciones legales eventuales. También podés pedir en cualquier momento una copia de tus datos o la corrección de los mismos escribiendo a esa dirección.
 
 ## 8. Tus derechos
 
