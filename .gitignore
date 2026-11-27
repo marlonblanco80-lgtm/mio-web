@@ -3,6 +3,7 @@
 .kotlin
 /local.properties
 /.idea
+/.firebase/
 .DS_Store
 /build
 /app/build

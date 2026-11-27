@@ -236,7 +236,8 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 
 - Se creó `POLITICA_DE_PRIVACIDAD.md` (fuente editable) y `legal\politica-de-privacidad.html` (lista para publicar tal cual).
 - Describe los datos de Firebase Auth/Firestore, App Check, los permisos `INTERNET` y `POST_NOTIFICATIONS`, y el correo de contacto `marlonblanco80@gmail.com`.
-- **Falta publicarla en una URL pública** (Google Sites, GitHub Pages o reactivar Hosting solo para esta página) y pegar esa URL en Play Console → Política de privacidad.
+- **Publicada el 27/11/2026:** https://micuentas-privacidad.web.app (sitio nuevo de Firebase Hosting `micuentas-privacidad`, creado solo para esta página). Devuelve HTTP 200 con la política completa y cabeceras de seguridad; la web de la app eliminada sigue en HTTP 404.
+- Esa es la URL que se debe pegar en **Play Console → Política de privacidad**. El contenido se sirve desde `legal\public\index.html` (copia de `legal\politica-de-privacidad.html`); `firebase.json` incluye el sitio `micuentas-privacidad` y nada más de Hosting. Para actualizarla: editar el HTML, copiarlo a `legal\public\index.html` y ejecutar `firebase deploy --only hosting:micuentas-privacidad --project micuentas-cr-2026`.
 - **Requisito adicional de Play:** si la app permite crear cuenta, hay que ofrecer eliminación de cuenta dentro de la app y en una URL pública; hoy solo está la opción por correo. Queda pendiente de implementar.
 
 ---
