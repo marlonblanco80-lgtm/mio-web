@@ -182,6 +182,41 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - El repositorio queda limpio, sin cambios sin confirmar.
 - **Al retomar:** ver los puntos pendientes de consola de la sección 14 (claves de API, dominios autorizados y App Check), y las ideas futuras del estado final.
 
+### 16. Firma propia y paquete para Google Play (27/11/2026)
+
+- Se generó una **keystore de lanzamiento** en `signing\micuentas-release.jks` (alias `micuentas`, RSA 2048, vigencia 10 000 días).
+- La carpeta `signing` está excluida de Git. La contraseña quedó en `signing\credenciales.txt` y en `local.properties` (también excluido). **Hay que guardar esa carpeta en un lugar seguro**: si se pierde, ya no se podrá actualizar la app en Play Store con la misma firma.
+- Huella **SHA-1 del certificado de lanzamiento**: `CCDD43002D4B774714BF6600556B252BE10EE654`. La huella de depuración (`d94219e0a47474127f0beb19dd12de354138269f`) sigue vigente para las pruebas.
+- `app\build.gradle.kts` lee la keystore desde `local.properties` (o variables de entorno `MICUENTAS_*`) y firma solo el build `release`. Si no hay keystore, el proyecto sigue compilando.
+- Versión subida a **versionCode 3 / versionName "1.2"**.
+- Generados y verificados: `app\build\outputs\bundle\release\app-release.aab` (para Play) y `app\build\outputs\apk\release\app-release.apk`. `apksigner` confirma que el APK está firmado con la huella `ccdd...`.
+- **Paso manual pendiente:** en Firebase Console, agregar la huella SHA-1 de lanzamiento a la app Android (Project settings → Your apps → Add fingerprint). Sin eso, el **inicio de sesión con Google fallará en la versión firmada**. Si se activa Play App Signing, también hay que agregar la huella del certificado que Google indique en Play Console.
+
+### 17. Pruebas de interfaz (27/11/2026)
+
+- **Web:** se agregaron `@testing-library/react`, `user-event`, `jest-dom` y `jsdom`; `vitest.config.ts` usa entorno `jsdom` y acepta `.test.ts` y `.test.tsx`.
+  - Pruebas nuevas: navegación y guardia de sesión de `App.tsx` (16), tarjetas y perfil de `HomePage` (6) y pantalla de acceso (3).
+  - Se agregaron `aria-label` a las cuatro tarjetas de la Home para que sean accesibles y comprobables.
+  - Total web: **37 pruebas**, todas pasando con `npm test`.
+- **Android:** se agregaron dependencias de Compose Testing.
+  - 3 pruebas unitarias de las rutas (`RutasTest.kt`) → total Android local: **9 pruebas**, pasando con `.\gradlew.bat testDebugUnitTest`.
+  - 4 pruebas de interfaz del saludo (`PantallaSaludoTest.kt`): texto, saludo con/sin nombre y avance tras la animación.
+  - Las pruebas instrumentadas **compilan** (`assembleDebugAndroidTest`) pero **no se ejecutaron** porque no hay teléfono ni emulador conectado en este momento. Para correrlas: conectar el teléfono y ejecutar `.\gradlew.bat connectedAndroidTest`.
+
+### 18. Consola de Firebase y App Check (27/11/2026)
+
+- **Dominios autorizados de Firebase Auth:** ahora son solo `micuentas-cr-2026.firebaseapp.com`, `micuentas-cr-2026.web.app` y `localhost` (antes faltaba `localhost`, así que el desarrollo local no podía iniciar sesión).
+- **Clave web:** restringida a los referenciadores `https://micuentas-cr-2026.web.app/*`, `https://micuentas-cr-2026.firebaseapp.com/*`, `http://localhost/*` y `http://127.0.0.1/*`.
+- **Clave Android:** restringida al paquete `com.marlo.micuentas` con las dos huellas SHA-1 (depuración y lanzamiento).
+- **App Check preparado (sin exijirlo todavía):**
+  - Activadas las APIs `firebaseappcheck`, `playintegrity` y `recaptchaenterprise`.
+  - Creada una clave **reCAPTCHA Enterprise** para la web (sitios `micuentas-cr-2026.web.app`, `micuentas-cr-2026.firebaseapp.com` y `localhost`, modo score) y registrada en la configuración de App Check de la app web.
+  - Configurado Play Integrity para la app Android (tokens de 1 hora).
+  - Android usa el proveedor de depuración en builds `debug` y Play Integrity en `release` (archivos `AppCheckInitializer.kt` por variante).
+  - Web inicializa App Check desde `web\src\firebase.ts` y la CSP de Hosting permite los scripts/frames de reCAPTCHA. Web vuelto a publicar y cabecera verificada en el sitio en vivo.
+  - **La verificación obligatoria (enforcement) NO está activada a propósito.** Si se activara ahora, la app de depuración quedaría sin acceso hasta registrar su token de depuración, y la versión firmada necesita que Play Integrity esté vinculada desde Play Console. Los servicios siguen en modo observación (`UNENFORCED`).
+  - Para activarla más adelante: 1) registrar el token de depuración que muestra Android Studio en logcat, 2) publicar/vincular la app en Play Console para Play Integrity, 3) comprobar en Firebase Console que lleguen tokens, y 4) recién entonces poner `enforcementMode` en `ENFORCED` para `firestore.googleapis.com` e `identitytoolkit.googleapis.com`.
+
 ---
 
 ## Decisiones importantes (acordadas con el usuario)
@@ -220,16 +255,26 @@ Registro de todo lo que se ha ido haciendo en la app, en orden cronológico. Est
 - `web\vite.config.ts` — división del bundle en módulos más pequeños.
 - `web\firebase.json` — reglas de Firestore, Hosting y cabeceras de seguridad.
 - `app\src\main\AndroidManifest.xml` — permisos, backup desactivado y bloqueo de tráfico sin cifrar.
+- `app\build.gradle.kts` — firma de lanzamiento, versión 1.2 y dependencias de pruebas de interfaz.
+- `app\src\debug\java\com\marlo\micuentas\AppCheckInitializer.kt` y `app\src\release\java\com\marlo\micuentas\AppCheckInitializer.kt` — proveedor de App Check según la variante.
+- `app\src\test\java\com\marlo\micuentas\ui\navigation\RutasTest.kt` — pruebas de las rutas.
+- `app\src\androidTest\java\com\marlo\micuentas\ui\PantallaSaludoTest.kt` — pruebas Compose del saludo.
+- `web\src\firebase.ts` — inicialización de App Check en la web.
+- `web\vitest.config.ts` y `web\src\setupTests.ts` — configuración de pruebas de interfaz.
+- `web\src\App.navegacion.test.tsx`, `web\src\pages\HomePage.test.tsx` y `web\src\pages\LoginSplashPage.test.tsx` — pruebas de navegación y pantallas web.
+- `signing\` (no versionado) — keystore de lanzamiento, contraseña y huella SHA-1.
 
 ---
 
 ## Estado actual y próximos pasos
 
 - **Funciona:** saludo animado → acceso obligatorio con Google → Home con perfil → deudas y préstamos (crear/editar, interés, cuotas, abonos/cobros) → historiales con fecha y hora → recordatorios con switch → sincronización con Firestore → app web con los mismos datos.
-- **Verificado el 24/11/2026:** Android compila y pasa 6 pruebas con `.\gradlew.bat testDebugUnitTest assembleDebug`; la web compila y pasa 12 pruebas con `npm run build` y `npm test` (en `web`). `npm audit` da 0 vulnerabilidades.
-- **Publicado:** web en https://micuentas-cr-2026.web.app y reglas de Firestore activas y coincidentes con el código.
-- **Revisión de seguridad (24/11/2026):** Android sin backup ni tráfico claro; reglas de Firestore con acceso por usuario y URL de foto solo HTTPS; cabeceras de seguridad activas en la web; `npm audit` en 0. Ver detalles en la sección 14.
+- **Verificado el 27/11/2026:** Android compila, pasa 9 pruebas unitarias (`.\gradlew.bat testDebugUnitTest`) y genera APK/AAB firmados (`assembleRelease bundleRelease`); las 4 pruebas Compose compilan (`assembleDebugAndroidTest`). La web compila y pasa 37 pruebas (`npm run build` y `npm test`). `npm audit` da 0 vulnerabilidades.
+- **Publicado:** web en https://micuentas-cr-2026.web.app con la CSP actualizada y App Check en modo observación; reglas de Firestore activas y coincidentes con el código.
+- **Seguridad (27/11/2026):** Android sin backup ni tráfico claro; claves de API restringidas (por huella en Android y por referenciador en la web); dominios de Auth corregidos; App Check configurado pero sin verificación obligatoria. Ver secciones 14 y 18.
+- **Firma (27/11/2026):** app v3 (1.2) con keystore propia; AAB listo en `app\build\outputs\bundle\release\app-release.aab`. Ver sección 16.
 - **Pendiente / ideas futuras:**
-  - Revisar en la consola de Firebase las restricciones de claves de API, los dominios autorizados y activar App Check (sección 14).
-  - Firmar la app con una keystore propia para publicar en Google Play (hoy solo se genera el APK debug).
-  - Agregar pruebas de interfaz (Compose / React) si se quiere cubrir la navegación completa.
+  - Agregar la huella SHA-1 de lanzamiento en Firebase Console para que Google Sign-In funcione en la app firmada (y la huella de Play App Signing si se usa). Sección 16.
+  - Registrar el token de depuración de App Check y activar `enforcementMode = ENFORCED` cuando la app esté vinculada en Play Console. Sección 18.
+  - Conectar un teléfono o emulador y ejecutar `.\gradlew.bat connectedAndroidTest` para correr las 4 pruebas Compose.
+  - Subir el AAB a Google Play y completar la ficha de la app.

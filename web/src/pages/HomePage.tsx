@@ -76,6 +76,7 @@ export const HomePage: React.FC = () => {
         <section className="home-grid">
           <button
             className="menu-tile"
+            aria-label="Mis deudas"
             style={{ backgroundColor: 'var(--verde-fondo)', color: 'var(--verde-oscuro)' }}
             onClick={() => navigate('/deudas')}
           >
@@ -86,6 +87,7 @@ export const HomePage: React.FC = () => {
 
           <button
             className="menu-tile"
+            aria-label="Mis préstamos"
             style={{ backgroundColor: 'var(--azul-fondo)', color: 'var(--azul-oscuro)' }}
             onClick={() => navigate('/prestamos')}
           >
@@ -96,6 +98,7 @@ export const HomePage: React.FC = () => {
 
           <button
             className="menu-tile"
+            aria-label="Historial de deudas"
             style={{ backgroundColor: 'var(--ambar-fondo)', color: 'var(--ambar-oscuro)' }}
             onClick={() => navigate('/historial-deudas')}
           >
@@ -106,6 +109,7 @@ export const HomePage: React.FC = () => {
 
           <button
             className="menu-tile"
+            aria-label="Historial de ganancias"
             style={{ backgroundColor: 'var(--morado-fondo)', color: 'var(--morado-oscuro)' }}
             onClick={() => navigate('/historial-prestamos')}
           >

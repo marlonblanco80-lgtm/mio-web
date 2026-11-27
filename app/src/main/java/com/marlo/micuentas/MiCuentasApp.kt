@@ -16,6 +16,7 @@ class MiCuentasApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppCheckInitializer.instalar(this)
         repository = Repository(this)
         Notificaciones.crearCanal(this)
         programarRecordatorios()

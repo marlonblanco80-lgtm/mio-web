@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -6,16 +8,37 @@ plugins {
     alias(libs.plugins.google.services)
 }
 
+// La keystore de lanzamiento se guarda fuera del repositorio (local.properties o variables de entorno).
+val propiedadesFirma = Properties()
+val archivoPropiedadesFirma = rootProject.file("local.properties")
+if (archivoPropiedadesFirma.exists()) {
+    archivoPropiedadesFirma.inputStream().use { propiedadesFirma.load(it) }
+}
+fun propiedadFirma(nombre: String, variable: String): String? =
+    propiedadesFirma.getProperty(nombre) ?: System.getenv(variable)
+val rutaKeystore = propiedadFirma("signing.storeFile", "MICUENTAS_STORE_FILE")
+
 android {
     namespace = "com.marlo.micuentas"
     compileSdk = 35
+
+    signingConfigs {
+        create("release") {
+            if (rutaKeystore != null) {
+                storeFile = rootProject.file(rutaKeystore)
+                storePassword = propiedadFirma("signing.storePassword", "MICUENTAS_STORE_PASSWORD")
+                keyAlias = propiedadFirma("signing.keyAlias", "MICUENTAS_KEY_ALIAS")
+                keyPassword = propiedadFirma("signing.keyPassword", "MICUENTAS_KEY_PASSWORD")
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.marlo.micuentas"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
     }
 
     buildTypes {
@@ -25,6 +48,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (rutaKeystore != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     compileOptions {
@@ -59,8 +85,15 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth)
     implementation(libs.firebase.firestore)
+    implementation(libs.firebase.appcheck)
+    releaseImplementation(libs.firebase.appcheck.playintegrity)
+    debugImplementation(libs.firebase.appcheck.debug)
     implementation(libs.play.services.auth)
     implementation(libs.kotlinx.coroutines.play.services)
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.ui.test)
+    androidTestImplementation(libs.androidx.ui.test.junit4)
     debugImplementation(libs.androidx.ui.tooling)
+    debugImplementation(libs.androidx.ui.test.manifest)
 }
